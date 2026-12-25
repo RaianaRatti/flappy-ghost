@@ -31,17 +31,39 @@ pip install pygame
 
 | File | Purpose |
 |---|---|
-| `flappy_ghost.py` | Main game loop, physics, collision, and rendering |
+| `main.py` | Main game loop, physics, collision, and rendering |
 | `config.py` | Tunable constants for gravity, starting velocity, and pipe speed |
 | `images/` | Ghost sprite, pipes, background, and game over graphics |
+| `build.sh` | Builds the browser version into `dist/` with pygbag |
+| `wrangler.jsonc` | Cloudflare Workers config that serves `dist/` as static assets |
 
 ## Usage
 
 Run the game from the project folder:
 
 ```bash
-python flappy_ghost.py
+python main.py
 ```
+
+## Deploying to Cloudflare
+
+The game runs in the browser via [pygbag](https://pygame-web.github.io/), which compiles it to WebAssembly. The output is a static site that Cloudflare Workers serves from `dist/`.
+
+Build and deploy from your machine:
+
+```bash
+./build.sh
+npx wrangler deploy
+```
+
+Or connect the GitHub repo in the Cloudflare dashboard (Workers & Pages → Create → Import a repository) and set:
+
+| Setting | Value |
+|---|---|
+| Build command | `./build.sh` |
+| Deploy command | `npx wrangler deploy` |
+
+To test locally, run `npx wrangler dev` after building and open `http://127.0.0.1:8787`. Use `127.0.0.1` rather than `localhost`: pygbag's runtime switches to a local dev package server on `localhost` URLs, and the game won't load.
 
 ## Controls
 

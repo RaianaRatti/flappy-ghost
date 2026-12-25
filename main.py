@@ -1,5 +1,6 @@
 #MODULES-------------------------------------------------------------------------------
 
+import asyncio
 import pygame
 import random
 
@@ -148,59 +149,66 @@ def reset_game():
 gap_first()
 gap_second()
 
-while running:
-    screen.blit(background, (0, 0))
+async def main():
+    global running, direction
 
-    for event in pygame.event.get():
-        if event.type == pygame.QUIT:
-            running = False
-        elif event.type == pygame.KEYDOWN:
-            if game_active:
-                direction = 1
-                set_up()
-            elif event.key == pygame.K_RETURN:
-                reset_game()
-        elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and not game_active:
-            restart_button = pygame.Rect(550, 470, 400, 90)
-            if restart_button.collidepoint(event.pos):
-                reset_game()
+    while running:
+        screen.blit(background, (0, 0))
 
-    if game_active:
-        score_counter()
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                running = False
+            elif event.type == pygame.KEYDOWN:
+                if game_active:
+                    direction = 1
+                    set_up()
+                elif event.key == pygame.K_RETURN:
+                    reset_game()
+            elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1 and not game_active:
+                restart_button = pygame.Rect(550, 470, 400, 90)
+                if restart_button.collidepoint(event.pos):
+                    reset_game()
 
-        if direction == 0:
-            down()
+        if game_active:
+            score_counter()
+
+            if direction == 0:
+                down()
+            else:
+                up()
+                up_check()
+
+            position_check()
+            move_pipes()
+            screen.blit(bird, (X, Y))
+            print_pipes()
+
+            score_text = font.render(f"{score}", True, (255, 255, 255))
+            screen.blit(score_text, (1400, 50))
+
+            check_pipes()
+            collide()
         else:
-            up()
-            up_check()
+            overlay = pygame.Surface(screen.get_size(), pygame.SRCALPHA)
+            overlay.fill((0, 0, 0, 180))
+            screen.blit(overlay, (0, 0))
 
-        position_check()
-        move_pipes()
-        screen.blit(bird, (X, Y))
-        print_pipes()
+            lose_text = header_font.render("You Lose! (Loser)", True, (255, 255, 255))
+            screen.blit(lose_text, (screen.get_width() // 2 - lose_text.get_width() // 2, 160))
 
-        score_text = font.render(f"{score}", True, (255, 255, 255))
-        screen.blit(score_text, (1400, 50))
+            score_text = button_font.render(f"Score: {score}", True, (255, 255, 255))
+            screen.blit(score_text, (screen.get_width() // 2 - score_text.get_width() // 2, 360))
 
-        check_pipes()
-        collide()
-    else:
-        overlay = pygame.Surface(screen.get_size(), pygame.SRCALPHA)
-        overlay.fill((0, 0, 0, 180))
-        screen.blit(overlay, (0, 0))
+            restart_button = pygame.Rect(550, 470, 400, 90)
+            pygame.draw.rect(screen, (255, 255, 255), restart_button, border_radius=16)
+            button_text = button_font.render("Restart", True, (0, 0, 0))
+            screen.blit(button_text, (restart_button.centerx - button_text.get_width() // 2, restart_button.centery - button_text.get_height() // 2))
 
-        lose_text = header_font.render("You Lose! (Loser)", True, (255, 255, 255))
-        screen.blit(lose_text, (screen.get_width() // 2 - lose_text.get_width() // 2, 160))
+        pygame.display.update()
+        clock.tick(60)
+        await asyncio.sleep(0)
 
-        score_text = button_font.render(f"Score: {score}", True, (255, 255, 255))
-        screen.blit(score_text, (screen.get_width() // 2 - score_text.get_width() // 2, 360))
+    pygame.quit()
 
-        restart_button = pygame.Rect(550, 470, 400, 90)
-        pygame.draw.rect(screen, (255, 255, 255), restart_button, border_radius=16)
-        button_text = button_font.render("Restart", True, (0, 0, 0))
-        screen.blit(button_text, (restart_button.centerx - button_text.get_width() // 2, restart_button.centery - button_text.get_height() // 2))
 
-    pygame.display.update()
-    clock.tick(60)
-
-pygame.quit()
+asyncio.run(main())
