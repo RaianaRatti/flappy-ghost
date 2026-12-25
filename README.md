@@ -49,19 +49,13 @@ python main.py
 
 The game runs in the browser via [pygbag](https://pygame-web.github.io/), which compiles it to WebAssembly. The output is a static site that Cloudflare Workers serves from `dist/`.
 
-Build and deploy from your machine:
+`wrangler deploy` runs `build.sh` automatically before uploading (configured in `wrangler.jsonc`), so deploying from your machine is one command:
 
 ```bash
-./build.sh
 npx wrangler deploy
 ```
 
-Or connect the GitHub repo in the Cloudflare dashboard (Workers & Pages → Create → Import a repository) and set:
-
-| Setting | Value |
-|---|---|
-| Build command | `./build.sh` |
-| Deploy command | `npx wrangler deploy` |
+To deploy from GitHub, connect the repo in the Cloudflare dashboard (Workers & Pages → Create → Import a repository) and leave the deploy command as `npx wrangler deploy`. No separate build command is needed.
 
 To test locally, run `npx wrangler dev` after building and open `http://127.0.0.1:8787`. Use `127.0.0.1` rather than `localhost`: pygbag's runtime switches to a local dev package server on `localhost` URLs, and the game won't load.
 
